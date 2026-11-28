@@ -17,6 +17,27 @@ import '../auth_provider.dart';
 import '../theme.dart';
 import '../widgets/icon_lookup.dart';
 
+/// The host's native-widget registry. Built-ins are registered lazily on the
+/// first render; an app may pre-register or override entries at boot.
+final NativeWidgetRegistry nativeWidgetRegistry = NativeWidgetRegistry();
+
+/// Register the dash's built-in native widgets. Idempotent: call sites guard
+/// with `registry.has(...)` so a re-registration is a no-op.
+void _registerBuiltinWidgets(NativeWidgetRegistry registry, dynamic actions) {
+  registry
+    ..register('payment_simulator', (props, _) => _PaymentSimulatorPlaceholder(props: props))
+    ..register('posting_console', (props, _) => _PostingConsolePlaceholder(props: props))
+    ..register('workflow_visualizer', (props, _) => _WorkflowVisualizerPlaceholder(props: props))
+    ..register(
+      'policy_simulator',
+      (props, endpoint) => PolicySimulatorWidget(
+        props: props,
+        dataEndpoint: endpoint,
+        actions: actions,
+      ),
+    );
+}
+
 /// The RFW page widget - fetches and renders a remote admin UI page.
 class RfwPage extends StatefulWidget {
   final String orgId;
@@ -391,26 +412,15 @@ class _RfwPageState extends State<RfwPage> {
         return client.post(path, body: body);
       },
       renderNativeWidget: (widgetName, props, dataEndpoint) {
-        // Native widget host registry.
-        // The dash ships with built-in widgets for complex interactive pages.
-        switch (widgetName) {
-          case 'payment_simulator':
-            return _PaymentSimulatorPlaceholder(props: props);
-          case 'posting_console':
-            return _PostingConsolePlaceholder(props: props);
-          case 'workflow_visualizer':
-            return _WorkflowVisualizerPlaceholder(props: props);
-          case 'policy_simulator':
-            // Policy Studio editor + simulator (policy design §3.7).
-            // Ships from the SDK so every dash-family host renders it.
-            return PolicySimulatorWidget(
-              props: props,
-              dataEndpoint: dataEndpoint,
-              actions: actionsRef!,
-            );
-          default:
-            return null;
+        // Native widget host registry (rfw README §4, dash DESIGN.md).
+        // Built-ins are registered once per host; an app or tenant plugin may
+        // register more. An unknown name renders a visible placeholder rather
+        // than a silent gap, so a missing registration is diagnosable.
+        final registry = nativeWidgetRegistry;
+        if (!registry.has(widgetName)) {
+          _registerBuiltinWidgets(registry, actionsRef);
         }
+        return registry.renderOrPlaceholder(widgetName, props, dataEndpoint);
       },
     );
     actionsRef = actions;

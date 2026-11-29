@@ -6,7 +6,7 @@
 // Dash GoRouter configuration (Story 13.1.51+).
 //
 // The dash owns only the shell routes (signin, bootstrap, org/env management).
-// All service admin pages are served via RFW (Remote Flutter Widgets) through
+// All service admin pages are served via SDUI (Server-Driven UIs) through
 // the catch-all route `/env/:envId/:service/:page` (env-scoped) or
 // `/org/:orgId/:service/:page` (org-scoped).
 // See sentin8-architecture-principles.md §4.15.
@@ -14,7 +14,7 @@
 import 'package:go_router/go_router.dart';
 
 import 'middleware/rls_middleware.dart';
-import 'rfw/rfw_page.dart' as rfw_page;
+import 'sdui/sdui_page.dart' as sdui_page;
 import 'services.dart';
 import 'pages/sign_in_page.dart' as sign_in;
 import 'pages/bootstrap_page.dart' as bootstrap;
@@ -116,8 +116,8 @@ class DashRouter {
             envId: state.pathParameters['envId']!,
           ),
         ),
-        // ── RFW catch-all routes (dynamic, discovered at runtime) ──────────
-        // All service admin pages are served as Remote Flutter Widgets.
+        // ── SDUI catch-all routes (dynamic, discovered at runtime) ──────────
+        // All service admin pages are served as Server-Driven UIs.
         // The dash has ZERO compile-time knowledge of which services exist.
         // Service/page parameters are resolved from the admin_ui registry
         // in sentin8_vertical_services (populated by sentin8-cli vertical enroll).
@@ -133,7 +133,7 @@ class DashRouter {
               envId: '00000000-0000-0000-0000-000000000002',
               title: service,
               platformScoped: true,
-              child: rfw_page.RfwPage(
+              child: sdui_page.SduiPage(
                 orgId: '00000000-0000-0000-0000-000000000001',
                 envId: '00000000-0000-0000-0000-000000000002',
                 service: service,
@@ -155,7 +155,7 @@ class DashRouter {
               orgId: '',
               envId: envId,
               title: service,
-              child: rfw_page.RfwPage(
+              child: sdui_page.SduiPage(
                 orgId: '',
                 envId: envId,
                 service: service,

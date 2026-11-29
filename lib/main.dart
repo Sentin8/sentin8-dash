@@ -7,7 +7,7 @@
 // Dash is the primary web application for Sentin8 operators and organization staff.
 //
 // The dash owns only the shell routes (signin, bootstrap, org/env management).
-// All service admin pages are served via RFW (Remote Flutter Widgets).
+// All service admin pages are served via SDUI (Server-Driven UIs).
 // See sentin8-architecture-principles.md §4.15.
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -19,7 +19,7 @@ import 'rls_guard.dart';
 import 'test_bridge.dart';
 import 'pages/pages.dart';
 import 'pages/nav_shell.dart';
-import 'rfw/rfw_page.dart';
+import 'sdui/sdui_page.dart';
 
 void main() {
   // Enable semantics so that Playwright/e2e tests can interact with
@@ -145,8 +145,8 @@ class _DashAppState extends State<DashApp> {
       return _page(_guardOrg(orgId, CreateEnvironmentPage(orgId: orgId)), settings);
     }
 
-    // --- RFW catch-all (service admin pages) ---
-    // Every RFW route is: /{service}/{**page}?env={envId}
+    // --- SDUI catch-all (service admin pages) ---
+    // Every SDUI route is: /{service}/{**page}?env={envId}
     // The dash has ZERO compile-time knowledge of which services exist.
     // The scope (platform/env) is determined by query params:
     //   no org/env  → platform-scoped
@@ -181,7 +181,7 @@ class _DashAppState extends State<DashApp> {
               envId: _platformEnvId,
               title: service,
               platformScoped: true,
-              child: RfwPage(
+              child: SduiPage(
                 key: ValueKey('$service/$page/${extraProps?['type'] ?? ''}'),
                 orgId: _platformOrgId,
                 envId: _platformEnvId,
@@ -202,7 +202,7 @@ class _DashAppState extends State<DashApp> {
                 orgId: '',
                 envId: envId,
                 title: service,
-                child: RfwPage(
+                child: SduiPage(
                   orgId: '',
                   envId: envId,
                   service: service,

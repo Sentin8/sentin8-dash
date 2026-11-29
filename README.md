@@ -14,7 +14,7 @@
 It is the human front end for the platform's organization model: signing in
 through Sentin8:BFF, creating and governing organizations and environments,
 toggling services, editing tenant branding, auditing activity, and -
-principally - hosting every service's **Remote UI (RFW) admin pages** through
+principally - hosting every service's **Server-Driven UI (SDUI) admin pages** through
 a generic renderer. Dash holds zero compile-time knowledge of any vertical or
 service: the navigation tree and all service admin screens arrive at runtime
 from `GET /v1/verticals/services` and `GET /v1/admin/ui/{page}`, so a new
@@ -23,7 +23,7 @@ service with admin pages appears in the console without touching this code.
 ## 2. Motivation
 
 - **One console for every service.** Building a native screen per service does
-  not scale; the RFW contract (architecture principles §4.15) lets each
+  not scale; the SDUI contract (architecture principles §4.15) lets each
   service ship its own admin UI as data, rendered here generically.
 - **Zero vertical/platform coupling in the client.** The console must render
   any registered vertical's surfaces purely from runtime metadata, keeping the
@@ -48,7 +48,7 @@ graph TD
     subgraph Browser["Browser (dash instance origin)"]
         SHELL["DashShell<br/>rail · breadcrumbs · scope tabs"]
         PAGES["Hash-route pages<br/>bootstrap · org/env lifecycle · settings · branding · audit"]
-        RFW["RfwPage - generic RFW host"]
+        SDUI["SduiPage - generic SDUI host"]
         API["ApiClient (browser fetch)<br/>CSRF + tenant-target headers"]
         WS["BffWebSocket - live events"]
         AUTH["AuthProvider (session init/refresh)"]
@@ -59,7 +59,7 @@ graph TD
         WSCH["/ws"]
     end
     PAGES --> API
-    RFW --> API
+    SDUI --> API
     SHELL --> API
     AUTH --> AUTHROUTES
     API --> PROXY
@@ -68,7 +68,7 @@ graph TD
     PROXY -->|"'Bearer attach + tenant binding'"| SERVICES["Sentin8:Sys · Auth · App · Bus · Stat · vertical services"]
 ```
 
-- **Hash-routing** (`#/…`) with org/env scope in query parameters; an RFW
+- **Hash-routing** (`#/…`) with org/env scope in query parameters; an SDUI
   catch-all route (`#/{service}/{page}`) renders any service's admin UI.
 - **Client-side gating** (`RlsGuard`) is UX-only: route-level checks for
   session, org membership, env existence, and feature enablement keep the
@@ -85,7 +85,7 @@ graph TD
   HTTP layer with cookie auth, CSRF header, tenant-target headers/params, one
   named client per platform service (`auth, sys, db, storage, app, bus, stat,
   func, cron, flow, log`), and a `scoped()` copy for org/env-targeted calls.
-* `RfwPage` + SDK `RfwRenderer` / `RfwActions` (`rfw/rfw_page.dart`): the
+* `SduiPage` + SDK `SduiRenderer` / `SduiActions` (`sdui/sdui_page.dart`): the
   remote-UI host - loads page definitions, renders containers/tables/forms,
   executes admin actions, resolves service tabs, and host-registers native
   widgets (`policy_simulator`).
@@ -106,7 +106,7 @@ graph TD
 
 ## 5. Rationale, Trade-offs, and Alternatives
 
-* **Generic RFW renderer as the primary admin surface.** One renderer serves
+* **Generic SDUI renderer as the primary admin surface.** One renderer serves
   every current and future service; the cost is a rich definition schema and
   data-normalization layer, repaid by eliminating per-service client work.
   Rejected alternative: hand-written admin pages per service - permanently
@@ -130,7 +130,7 @@ graph TD
   alternative: trusting client-side guards for security - rejected by design.
 * **Duplicate theme tokens (`hide` SDK colors) instead of SDK theming.** Dash
   predates the shared Flutter SDK's full token set; it imports the SDK for the
-  RFW machinery and hides the theme to keep its tuned look. Unified theming is
+  SDUI machinery and hides the theme to keep its tuned look. Unified theming is
   a consolidation opportunity, not a blocker.
 
 ## 6. Internal Implementation & Invariants (Private Design)
@@ -142,7 +142,7 @@ graph TD
   - The BFF base URL is always `https://bff.` + current hostname - the only
     cross-host authority the app builds; no other backend is addressable.
   - Every mutating request carries `X-BFF-CSRF`.
-  - RFW rendering is POST-only for mutations, per the platform renderer
+  - SDUI rendering is POST-only for mutations, per the platform renderer
     contract.
   - The nav tree and admin pages come exclusively from runtime service
     metadata - no service name is ever hardcoded into a route or widget.

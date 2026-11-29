@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright Contributors to the Sentin8:Dash
 // SPDX-License-Identifier: Apache-2.0
 
-// RFW Page - stateful page widget that fetches an RFW definition from a vertical
+// SDUI Page - stateful page widget that fetches an SDUI definition from a vertical
 // service, renders it, and handles form submissions.
 //
 // This is the main entry point for vertical admin pages in Sentin8:Dash.
@@ -38,8 +38,8 @@ void _registerBuiltinWidgets(NativeWidgetRegistry registry, dynamic actions) {
     );
 }
 
-/// The RFW page widget - fetches and renders a remote admin UI page.
-class RfwPage extends StatefulWidget {
+/// The SDUI page widget - fetches and renders a remote admin UI page.
+class SduiPage extends StatefulWidget {
   final String orgId;
   final String envId;
   final String service;
@@ -48,7 +48,7 @@ class RfwPage extends StatefulWidget {
   final String? Function(String)? baseUrlFor;
   final Map<String, dynamic>? extraProps;
 
-  const RfwPage({
+  const SduiPage({
     super.key,
     required this.orgId,
     required this.envId,
@@ -60,11 +60,11 @@ class RfwPage extends StatefulWidget {
   });
 
   @override
-  State<RfwPage> createState() => _RfwPageState();
+  State<SduiPage> createState() => _SduiPageState();
 }
 
-class _RfwPageState extends State<RfwPage> {
-  static final _cache = RfwCache();
+class _SduiPageState extends State<SduiPage> {
+  static final _cache = SduiCache();
 
   /// BFF transport/gateway failures are transient on fresh envs: the
   /// upstream's prod hostname has no TLS cert yet and loses the first
@@ -90,7 +90,7 @@ class _RfwPageState extends State<RfwPage> {
   }
 
   @override
-  void didUpdateWidget(RfwPage oldWidget) {
+  void didUpdateWidget(SduiPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Reload when service, page, or extraProps change (e.g. navigating
     // from buckets/new back to buckets after form submission redirect).
@@ -143,7 +143,7 @@ class _RfwPageState extends State<RfwPage> {
         return; // loaded or handled  -  no retry needed
       } catch (e) {
         // ignore: avoid_print
-        print('rfw_retry: attempt=$attempt error=$e');
+        print('sdui_retry: attempt=$attempt error=$e');
         lastError = e;
         final transient =
             e.toString().contains('403') || _isTransientGatewayError(e);
@@ -257,12 +257,12 @@ class _RfwPageState extends State<RfwPage> {
       return const Center(child: Text('No content'));
     }
 
-    // Native-widget host registry closure needs the very RfwActions being
+    // Native-widget host registry closure needs the very SduiActions being
     // constructed (the policy simulator's run/save buttons call back through
     // it) - hold it in a single-element container assigned right after
     // construction; the callbacks only run at render time, long after.
-    RfwActions? actionsRef;
-    final actions = RfwActions(
+    SduiActions? actionsRef;
+    final actions = SduiActions(
       fetchData: (endpoint) async {
         final bffBaseUrl = AuthProvider.instance.bffBaseUrl;
         final client = ApiClient(
@@ -272,7 +272,7 @@ class _RfwPageState extends State<RfwPage> {
           targetOrgId: widget.envId.isEmpty ? widget.orgId : null,
           targetEnvId: widget.envId.isNotEmpty ? widget.envId : null,
         );
-        // Endpoint forms seen in RFW page defs: '/v1/admin/tables'
+        // Endpoint forms seen in SDUI page defs: '/v1/admin/tables'
         // (absolute), '/certificates', 'certificates' (both treated as
         // admin-relative). Normalize: strip leading slashes, then prepend
         // /v1/admin/ unless the endpoint already carries a version prefix.
@@ -412,7 +412,7 @@ class _RfwPageState extends State<RfwPage> {
         return client.post(path, body: body);
       },
       renderNativeWidget: (widgetName, props, dataEndpoint) {
-        // Native widget host registry (rfw README §4, dash DESIGN.md).
+        // Native widget host registry (sdui README §4, dash DESIGN.md).
         // Built-ins are registered once per host; an app or tenant plugin may
         // register more. An unknown name renders a visible placeholder rather
         // than a silent gap, so a missing registration is diagnosable.
@@ -470,7 +470,7 @@ class _RfwPageState extends State<RfwPage> {
               ],
             ),
             const SizedBox(height: Sentin8Spacing.xl),
-            RfwRenderer(
+            SduiRenderer(
                 widgets: _pageDef!.widgets,
                 actions: actions,
                 extraProps: widget.extraProps),
@@ -530,7 +530,7 @@ class _RfwPageState extends State<RfwPage> {
                   ),
                   const SizedBox(height: Sentin8Spacing.xl),
                   // Render the widget tree.
-                  RfwRenderer(
+                  SduiRenderer(
                       widgets: _pageDef!.widgets,
                       actions: actions,
                       extraProps: widget.extraProps),

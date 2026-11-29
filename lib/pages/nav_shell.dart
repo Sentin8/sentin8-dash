@@ -298,7 +298,7 @@ class _DashShellState extends State<DashShell> {
       NavItem(label: 'Sentin8ors', icon: Icons.people_outlined, route: '/sentin8ors?org=${widget.orgId}'),
       NavItem(label: 'Settings', icon: Icons.settings_outlined, route: '/settings?org=${widget.orgId}'),
       NavItem(label: 'Branding', icon: Icons.palette_outlined, route: '/branding?org=${widget.orgId}'),
-      // ── Dynamic module services (RFW - discovered at runtime) ──────────
+      // ── Dynamic module services (SDUI - discovered at runtime) ──────────
       // Services are env-scoped - no dynamic service nav at org level.
     ];
   }
@@ -353,19 +353,19 @@ class _DashShellState extends State<DashShell> {
       NavItem(label: 'Settings', icon: Icons.settings_outlined, route: '/settings?env=${widget.envId}'),
       NavItem(label: 'Branding', icon: Icons.palette_outlined, route: '/branding?env=${widget.envId}'),
       NavItem(label: 'Audit', icon: Icons.history_outlined, route: '/audit?env=${widget.envId}'),
-      // ── Dynamic module services (RFW - discovered at runtime) ──────────
+      // ── Dynamic module services (SDUI - discovered at runtime) ──────────
       ..._buildDynamicServiceNav(widget.orgId, widget.envId),
       if (widget.extraNav != null) ...widget.extraNav!,
     ];
   }
 
-  /// Whether the current route is an RFW service page (e.g. /auth/users)
+  /// Whether the current route is an SDUI service page (e.g. /auth/users)
   /// vs a native org/env page (e.g. /home, /settings, /branding).
-  bool _isRfwServicePage(String route) {
+  bool _isSduiServicePage(String route) {
     final uri = Uri.parse(route);
     final segments = uri.pathSegments;
     if (segments.isEmpty) return false;
-    // RFW service pages have 2+ segments (e.g. auth/overview, app/store).
+    // SDUI service pages have 2+ segments (e.g. auth/overview, app/store).
     // Native org/env pages have 1 segment (e.g. home, settings, branding).
     if (segments.length >= 2) return true;
     const nativePages = {'home', 'settings', 'branding', 'audit', 'sentin8ors', 'env', 'org', 'sign-in', 'sign-out', 'bootstrap'};
@@ -472,9 +472,9 @@ class _DashShellState extends State<DashShell> {
                     currentRoute: currentRoute,
                     verticalServices: _verticalServices,
                   ),
-                // Scope tabs - only on native org/env pages, not RFW service
+                // Scope tabs - only on native org/env pages, not SDUI service
                 // pages (which have their own service-level tab bar).
-                if (!widget.platformScoped && _orgName.isNotEmpty && !_isRfwServicePage(currentRoute))
+                if (!widget.platformScoped && _orgName.isNotEmpty && !_isSduiServicePage(currentRoute))
                   _ScopeTabs(
                     orgId: widget.orgId,
                     envId: widget.envId,
@@ -990,7 +990,7 @@ class _HeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Determine if we're on an RFW service page.
+    // Determine if we're on an SDUI service page.
     final uri = Uri.parse(currentRoute);
     final segments = uri.pathSegments;
     final isServicePage = segments.length >= 2;

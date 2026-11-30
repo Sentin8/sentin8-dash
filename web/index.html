@@ -29,10 +29,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="dash">
-  <link rel="apple-touch-icon" href="assets/logos/sentin8-logo.svg">
+  <!-- Both icons point at assets that ship in the bundle: Flutter copies
+       `assets/` to `assets/assets/` at build time, so `assets/logos/...` never
+       resolves and the browser logs a 404 on every page load. `favicon.png`
+       and `icons/Icon-192.png` are real files under `web/`. -->
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="assets/logos/sentin8-logo.svg"/>
+  <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>dash</title>
   <link rel="manifest" href="manifest.json">

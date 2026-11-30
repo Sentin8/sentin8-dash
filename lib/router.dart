@@ -18,6 +18,7 @@ import 'sdui/sdui_page.dart' as sdui_page;
 import 'services.dart';
 import 'pages/sign_in_page.dart' as sign_in;
 import 'pages/bootstrap_page.dart' as bootstrap;
+import 'pages/create_organization_page.dart';
 import 'pages/org_create_page.dart';
 import 'pages/org_home_page.dart';
 import 'pages/org_settings_page.dart';
@@ -73,7 +74,7 @@ class DashRouter {
         ),
         GoRoute(
           path: '/org/create',
-          builder: (context, state) => const OrgCreatePage(),
+          builder: (context, state) => const CreateOrganizationPage(),
         ),
         GoRoute(
           path: '/org/:orgId',

@@ -138,6 +138,18 @@ class _DashAppState extends State<DashApp> {
     if (listEquals(segments, ['branding']) && envId.isNotEmpty) {
       return _page(_guardEnv(envId, child: BrandingPage(orgId: orgId, envId: envId)), settings);
     }
+    // App-scope branding (the third tier) - #/branding?env={id}&app={client}
+    if (listEquals(segments, ['application-branding']) && envId.isNotEmpty) {
+      return _page(
+          _guardEnv(
+              envId,
+              child: AppBrandingPage(
+                orgId: orgId,
+                envId: envId,
+                appId: query['app'] ?? '',
+              )),
+          settings);
+    }
     if (listEquals(segments, ['audit']) && envId.isNotEmpty) {
       return _page(_guardEnv(envId, child: AuditPage(orgId: orgId, envId: envId)), settings);
     }

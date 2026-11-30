@@ -17,6 +17,7 @@ export 'create_environment_page.dart';
 export 'environment_home_page.dart';
 export 'env_settings_page.dart';
 export 'branding_page.dart';
+export 'app_branding_page.dart';
 export 'applications_page.dart';
 export 'app_store_page.dart';
 export 'setup_wizard_page.dart';

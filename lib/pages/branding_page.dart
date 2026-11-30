@@ -12,6 +12,7 @@
 // Branding is hierarchical: the most specific scope wins for each field.
 // Fields that are null/empty at a level fall through to the next level up.
 import 'package:flutter/material.dart';
+import 'package:web/web.dart' as web;
 import '../theme.dart';
 import '../auth_provider.dart';
 import 'nav_shell.dart';
@@ -66,6 +67,8 @@ class _BrandingForm extends StatefulWidget {
 class _BrandingFormState extends State<_BrandingForm> {
   final _logoUrlCtrl = TextEditingController();
   final _logoIconUrlCtrl = TextEditingController();
+  final _logoUrlLightCtrl = TextEditingController();
+  final _logoIconUrlLightCtrl = TextEditingController();
   final _primaryColorCtrl = TextEditingController();
   final _accentColorCtrl = TextEditingController();
   final _fontFamilyCtrl = TextEditingController();
@@ -104,6 +107,8 @@ class _BrandingFormState extends State<_BrandingForm> {
       if (mounted) {
         _logoUrlCtrl.text = res['logo_url'] as String? ?? '';
         _logoIconUrlCtrl.text = res['logo_icon_url'] as String? ?? '';
+        _logoUrlLightCtrl.text = res['logo_url_light'] as String? ?? '';
+        _logoIconUrlLightCtrl.text = res['logo_icon_url_light'] as String? ?? '';
         _primaryColorCtrl.text = res['primary_color'] as String? ?? '';
         _accentColorCtrl.text = res['accent_color'] as String? ?? '';
         _fontFamilyCtrl.text = res['font_family'] as String? ?? '';
@@ -134,6 +139,8 @@ class _BrandingFormState extends State<_BrandingForm> {
           .sys.put(_apiPath, body: {
         'logo_url': _logoUrlCtrl.text,
         'logo_icon_url': _logoIconUrlCtrl.text,
+        'logo_url_light': _logoUrlLightCtrl.text,
+        'logo_icon_url_light': _logoIconUrlLightCtrl.text,
         'primary_color': _primaryColorCtrl.text,
         'accent_color': _accentColorCtrl.text,
         'font_family': _fontFamilyCtrl.text,
@@ -161,6 +168,8 @@ class _BrandingFormState extends State<_BrandingForm> {
   void dispose() {
     _logoUrlCtrl.dispose();
     _logoIconUrlCtrl.dispose();
+    _logoUrlLightCtrl.dispose();
+    _logoIconUrlLightCtrl.dispose();
     _primaryColorCtrl.dispose();
     _accentColorCtrl.dispose();
     _fontFamilyCtrl.dispose();
@@ -210,6 +219,33 @@ class _BrandingFormState extends State<_BrandingForm> {
               decoration: const InputDecoration(
                 labelText: 'Logo Icon URL',
                 hintText: 'https://... or /storage/... (for favicon, small icons)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          const SizedBox(height: Sentin8Spacing.md),
+
+          // Light-theme logos: a dark wordmark is invisible on a light card,
+          // so a light theme can use its own assets. Empty inherits.
+          SizedBox(
+            width: 500,
+            child: TextField(
+              controller: _logoUrlLightCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Logo URL (Light Theme)',
+                hintText: 'https://... (empty = use the dark-theme logo)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          const SizedBox(height: Sentin8Spacing.md),
+          SizedBox(
+            width: 500,
+            child: TextField(
+              controller: _logoIconUrlLightCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Logo Icon URL (Light Theme)',
+                hintText: 'https://... (empty = use the dark-theme icon)',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -359,6 +395,23 @@ class _BrandingFormState extends State<_BrandingForm> {
           ),
           const SizedBox(height: Sentin8Spacing.lg),
 
+          // Per-app branding (the third tier) lives on its own page - only
+          // meaningful for an env (an app keys on an OAuth client).
+          if (widget.envId.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Sentin8Spacing.md),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.apps_outlined, size: 18),
+                label: const Text('Per-application branding'),
+                onPressed: () {
+                  // Hash route; preserve the env scope.
+                  // ignore: avoid_print
+                  web.window.location.hash =
+                      '#/application-branding?env=${widget.envId}';
+                },
+              ),
+            ),
+
           // Save button
           FilledButton(onPressed: _save, child: Text('Save')),
           if (_message != null) ...[
@@ -392,7 +445,11 @@ class _MergedPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fields = ['logoUrl', 'logoIconUrl', 'primaryColor', 'accentColor', 'fontFamily', 'themeMode', 'customCss', 'privacyUrl', 'termsUrl'];
+    final fields = [
+      'logoUrl', 'logoIconUrl', 'logoUrlLight', 'logoIconUrlLight',
+      'primaryColor', 'accentColor', 'fontFamily', 'themeMode',
+      'customCss', 'privacyUrl', 'termsUrl',
+    ];
     return GlassPanel(
       padding: const EdgeInsets.all(Sentin8Spacing.lg),
       child: Column(

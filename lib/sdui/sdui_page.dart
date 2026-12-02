@@ -176,11 +176,23 @@ class _SduiPageState extends State<SduiPage> {
       targetEnvId: widget.envId.isNotEmpty ? widget.envId : null,
     );
 
-    // Build the admin UI URL, appending query params from extraProps
-    // (e.g. ?type=current_account for product creation forms).
+    // Build the admin UI URL, forwarding the extraProps selectors to the
+    // page endpoint. `type` selects a form variant; the id-style props
+    // (`task_id`, `listing_id`, `instance_id`, ...) select the record a
+    // detail page composes around - a page that requires one (dev8's task
+    // page) answers 400 when it is dropped.
     var adminUiPath = '/v1/admin/ui/${widget.page}';
-    if (widget.extraProps != null && widget.extraProps!['type'] != null) {
-      adminUiPath += '?type=${widget.extraProps!['type']}';
+    if (widget.extraProps != null) {
+      final forwarded = <String, String>{};
+      for (final entry in widget.extraProps!.entries) {
+        if (entry.value != null && '${entry.value}'.isNotEmpty) {
+          forwarded[entry.key] = '${entry.value}';
+        }
+      }
+      if (forwarded.isNotEmpty) {
+        adminUiPath +=
+            '?${forwarded.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}').join('&')}';
+      }
     }
 
     final response = await client.get(adminUiPath);

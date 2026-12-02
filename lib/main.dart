@@ -174,8 +174,11 @@ class _DashAppState extends State<DashApp> {
           : segments.sublist(1).join('/');
 
       // Build extraProps from query params (listing_id, instance_id, type, etc.)
+      // A service's declared detail action may name ANY selector its page
+      // needs - dev8's task page requires `task_id` - so the list covers every
+      // id-style selector the platform services declare.
       Map<String, dynamic>? extraProps;
-      for (final key in ['listing_id', 'instance_id', 'app_id', 'app_instance_id', 'type']) {
+      for (final key in ['listing_id', 'instance_id', 'app_id', 'app_instance_id', 'task_id', 'type']) {
         if (query[key] != null && query[key]!.isNotEmpty) {
           extraProps ??= {};
           extraProps[key] = query[key];

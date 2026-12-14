@@ -29,6 +29,7 @@ class _EnvBrandingPageState extends State<EnvBrandingPage> {
   final _primaryColorCtrl = TextEditingController();
   final _accentColorCtrl = TextEditingController();
   final _fontFamilyCtrl = TextEditingController();
+  final _fontUrlCtrl = TextEditingController();
   final _customCssCtrl = TextEditingController();
   final _privacyUrlCtrl = TextEditingController();
   final _termsUrlCtrl = TextEditingController();
@@ -52,6 +53,7 @@ class _EnvBrandingPageState extends State<EnvBrandingPage> {
         _primaryColorCtrl.text = res['primary_color'] as String? ?? '';
         _accentColorCtrl.text = res['accent_color'] as String? ?? '';
         _fontFamilyCtrl.text = res['font_family'] as String? ?? '';
+        _fontUrlCtrl.text = res['font_url'] as String? ?? '';
         _customCssCtrl.text = res['custom_css'] as String? ?? '';
         _privacyUrlCtrl.text = res['privacy_url'] as String? ?? '';
         _termsUrlCtrl.text = res['terms_url'] as String? ?? '';
@@ -74,6 +76,7 @@ class _EnvBrandingPageState extends State<EnvBrandingPage> {
         'primary_color': _primaryColorCtrl.text,
         'accent_color': _accentColorCtrl.text,
         'font_family': _fontFamilyCtrl.text,
+        'font_url': _fontUrlCtrl.text,
         'theme_mode': _themeMode,
         'custom_css': _customCssCtrl.text,
         'privacy_url': _privacyUrlCtrl.text,
@@ -92,6 +95,7 @@ class _EnvBrandingPageState extends State<EnvBrandingPage> {
     _primaryColorCtrl.dispose();
     _accentColorCtrl.dispose();
     _fontFamilyCtrl.dispose();
+    _fontUrlCtrl.dispose();
     _customCssCtrl.dispose();
     _privacyUrlCtrl.dispose();
     _termsUrlCtrl.dispose();
@@ -129,6 +133,8 @@ class _EnvBrandingPageState extends State<EnvBrandingPage> {
                         Sentin8Input(label: 'Accent color', controller: _accentColorCtrl),
                         const SizedBox(height: Sentin8DesignTokens.space3),
                         Sentin8Input(label: 'Font family', controller: _fontFamilyCtrl),
+                        const SizedBox(height: Sentin8DesignTokens.space3),
+                        Sentin8Input(label: 'Font file URL', controller: _fontUrlCtrl),
                         const SizedBox(height: Sentin8DesignTokens.space3),
                         DropdownButtonFormField<String>(
                           decoration: const InputDecoration(labelText: 'Theme mode'),

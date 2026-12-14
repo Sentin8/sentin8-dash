@@ -73,6 +73,7 @@ class _AppBrandingFormState extends State<_AppBrandingForm> {
   final _primaryColorCtrl = TextEditingController();
   final _accentColorCtrl = TextEditingController();
   final _fontFamilyCtrl = TextEditingController();
+  final _fontUrlCtrl = TextEditingController();
   final _customCssCtrl = TextEditingController();
   final _signInTextCtrl = TextEditingController();
 
@@ -98,6 +99,7 @@ class _AppBrandingFormState extends State<_AppBrandingForm> {
     _primaryColorCtrl.dispose();
     _accentColorCtrl.dispose();
     _fontFamilyCtrl.dispose();
+    _fontUrlCtrl.dispose();
     _customCssCtrl.dispose();
     _signInTextCtrl.dispose();
     super.dispose();
@@ -148,6 +150,7 @@ class _AppBrandingFormState extends State<_AppBrandingForm> {
       _primaryColorCtrl.text = res['primary_color'] as String? ?? '';
       _accentColorCtrl.text = res['accent_color'] as String? ?? '';
       _fontFamilyCtrl.text = res['font_family'] as String? ?? '';
+      _fontUrlCtrl.text = res['font_url'] as String? ?? '';
       _customCssCtrl.text = res['custom_css'] as String? ?? '';
       _signInTextCtrl.text = res['sign_in_text'] as String? ?? '';
       _themeMode = res['theme_mode'] as String? ?? '';
@@ -176,6 +179,7 @@ class _AppBrandingFormState extends State<_AppBrandingForm> {
             'primary_color': _primaryColorCtrl.text,
             'accent_color': _accentColorCtrl.text,
             'font_family': _fontFamilyCtrl.text,
+            'font_url': _fontUrlCtrl.text,
             'theme_mode': _themeMode,
             'custom_css': _customCssCtrl.text,
             'sign_in_text': _signInTextCtrl.text,
@@ -202,6 +206,7 @@ class _AppBrandingFormState extends State<_AppBrandingForm> {
       _primaryColorCtrl.clear();
       _accentColorCtrl.clear();
       _fontFamilyCtrl.clear();
+      _fontUrlCtrl.clear();
       _customCssCtrl.clear();
       _signInTextCtrl.clear();
       setState(() {
@@ -273,7 +278,9 @@ class _AppBrandingFormState extends State<_AppBrandingForm> {
                 'https://... (empty = dark-theme icon)'),
             _field('Primary Color', _primaryColorCtrl, '#D4AF37'),
             _field('Accent Color', _accentColorCtrl, '#E6C878'),
-            _field('Font Family', _fontFamilyCtrl, 'Inter, sans-serif'),
+            _field('Font Family', _fontFamilyCtrl, 'MuseoModerno'),
+            _field('Font File URL', _fontUrlCtrl,
+                'https://... (served same-origin by the sign-in page)'),
             _field('Sign-In Tagline', _signInTextCtrl, 'Sign in to our app'),
             SizedBox(
               width: 300,

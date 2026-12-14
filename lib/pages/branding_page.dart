@@ -72,6 +72,7 @@ class _BrandingFormState extends State<_BrandingForm> {
   final _primaryColorCtrl = TextEditingController();
   final _accentColorCtrl = TextEditingController();
   final _fontFamilyCtrl = TextEditingController();
+  final _fontUrlCtrl = TextEditingController();
   final _customCssCtrl = TextEditingController();
   final _privacyUrlCtrl = TextEditingController();
   final _termsUrlCtrl = TextEditingController();
@@ -112,6 +113,7 @@ class _BrandingFormState extends State<_BrandingForm> {
         _primaryColorCtrl.text = res['primary_color'] as String? ?? '';
         _accentColorCtrl.text = res['accent_color'] as String? ?? '';
         _fontFamilyCtrl.text = res['font_family'] as String? ?? '';
+        _fontUrlCtrl.text = res['font_url'] as String? ?? '';
         _themeMode = res['theme_mode'] as String? ?? '';
         _customCssCtrl.text = res['custom_css'] as String? ?? '';
         _privacyUrlCtrl.text = res['privacy_url'] as String? ?? '';
@@ -144,6 +146,7 @@ class _BrandingFormState extends State<_BrandingForm> {
         'primary_color': _primaryColorCtrl.text,
         'accent_color': _accentColorCtrl.text,
         'font_family': _fontFamilyCtrl.text,
+        'font_url': _fontUrlCtrl.text,
         'theme_mode': _themeMode,
         'custom_css': _customCssCtrl.text,
         'privacy_url': _privacyUrlCtrl.text,
@@ -173,6 +176,7 @@ class _BrandingFormState extends State<_BrandingForm> {
     _primaryColorCtrl.dispose();
     _accentColorCtrl.dispose();
     _fontFamilyCtrl.dispose();
+    _fontUrlCtrl.dispose();
     _customCssCtrl.dispose();
     _privacyUrlCtrl.dispose();
     _termsUrlCtrl.dispose();
@@ -344,6 +348,20 @@ class _BrandingFormState extends State<_BrandingForm> {
               decoration: const InputDecoration(
                 labelText: 'Font Family',
                 hintText: 'Inter, sans-serif',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          const SizedBox(height: Sentin8Spacing.md),
+
+          // Font file URL (the tenant's brand typeface asset)
+          SizedBox(
+            width: 600,
+            child: TextField(
+              controller: _fontUrlCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Font File URL',
+                hintText: 'https://... (served same-origin by the sign-in page)',
                 border: OutlineInputBorder(),
               ),
             ),

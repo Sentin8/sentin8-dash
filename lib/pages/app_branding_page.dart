@@ -278,7 +278,7 @@ class _AppBrandingFormState extends State<_AppBrandingForm> {
                 'https://... (empty = dark-theme icon)'),
             _field('Primary Color', _primaryColorCtrl, '#D4AF37'),
             _field('Accent Color', _accentColorCtrl, '#E6C878'),
-            _field('Font Family', _fontFamilyCtrl, 'MuseoModerno'),
+            _field('Font Family', _fontFamilyCtrl, 'Loon8'),
             _field('Font File URL', _fontUrlCtrl,
                 'https://... (served same-origin by the sign-in page)'),
             _field('Sign-In Tagline', _signInTextCtrl, 'Sign in to our app'),

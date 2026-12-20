@@ -27,6 +27,7 @@ import 'pages/env_create_page.dart';
 import 'pages/env_home_page.dart';
 import 'pages/env_settings_page.dart';
 import 'pages/env_branding_page.dart';
+import 'pages/command_center_page.dart';
 import 'pages/nav_shell.dart';
 
 /// Dash router wrapper around [GoRouter].
@@ -107,6 +108,12 @@ class DashRouter {
           path: '/env/:envId/settings',
           builder: (context, state) => EnvironmentSettingsPage(
             orgId: '',
+            envId: state.pathParameters['envId']!,
+          ),
+        ),
+        GoRoute(
+          path: '/env/:envId/command',
+          builder: (context, state) => CommandCenterPage(
             envId: state.pathParameters['envId']!,
           ),
         ),

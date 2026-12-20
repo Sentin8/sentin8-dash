@@ -10,6 +10,11 @@
 
 ## 1. Summary
 
+Dash may render Command through the dedicated page or the portable SDUI definition
+published by the service. It consumes `/proxy/command/v1/...` through BFF;
+Command owns state and policy, and Dash is a client only. Widget
+tests run on Chrome because the app uses web interop.
+
 `apps/dash` is the platform's operator and tenant-facing Flutter Web console.
 It is the human front end for the platform's organization model: signing in
 through Sentin8:BFF, creating and governing organizations and environments,

@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dash/main.dart';
+import 'package:dash/services.dart';
 
 void main() {
   testWidgets('DashApp builds and renders the app shell', (
@@ -32,5 +33,22 @@ void main() {
 
     expect(find.byType(MaterialApp), findsOneWidget);
     expect(find.byType(DashApp), findsOneWidget);
+  });
+
+  test('Command is a BFF-backed service client', () {
+    final services = Sentin8Services(
+      baseUrlFor: (service) => 'https://bff.test/proxy/$service',
+      proxyPrefix: 'https://bff.test',
+      targetEnvId: '11111111-1111-1111-1111-111111111111',
+    );
+    expect(services.command.serviceName, 'command');
+    expect(
+      services.command.baseUrl,
+      'https://bff.test/proxy/command',
+    );
+    expect(
+      services.command.targetEnvId,
+      '11111111-1111-1111-1111-111111111111',
+    );
   });
 }

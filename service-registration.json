@@ -56,7 +56,17 @@
             "sentin8:func:policy:write",
             "sentin8:post:policy:read",
             "sentin8:post:policy:write",
-            "sentin8:stat:measure"
+            "sentin8:stat:measure",
+            "sentin8:command:operation:read",
+            "sentin8:command:operation:run",
+            "sentin8:command:chat:read",
+            "sentin8:command:chat:write",
+            "sentin8:command:plan:read",
+            "sentin8:command:plan:write",
+            "sentin8:command:plan:approve",
+            "sentin8:command:run:read",
+            "sentin8:command:run:write",
+            "sentin8:ai:responses:write"
           ],
           "consent_required": false
         }

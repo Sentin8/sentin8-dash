@@ -14,7 +14,13 @@ import 'package:flutter/material.dart';
 
 import '../theme/design_system.dart';
 import '../auth_provider.dart';
-import 'package:sentin8/sentin8.dart' hide Sentin8Colors, Sentin8Text, Sentin8Spacing, Sentin8ColorsDark, GlassPanel;
+import 'package:sentin8/sentin8.dart'
+    hide
+        Sentin8Colors,
+        Sentin8Text,
+        Sentin8Spacing,
+        Sentin8ColorsDark,
+        GlassPanel;
 import '../widgets/icon_lookup.dart';
 
 class EnvHomePage extends StatefulWidget {
@@ -43,8 +49,8 @@ class _EnvHomePageState extends State<EnvHomePage> {
       final auth = AuthProvider.instance;
       await auth.ready;
       final sys = auth.services!.sys;
-      final modulesRes = await sys.get(
-          '/v1/verticals/services?env_id=${widget.envId}');
+      final modulesRes =
+          await sys.get('/v1/verticals/services?env_id=${widget.envId}');
       if (modulesRes is List) {
         _services = VerticalService.fromJsonList(modulesRes);
       } else if (modulesRes['data'] is List) {
@@ -73,6 +79,14 @@ class _EnvHomePageState extends State<EnvHomePage> {
         backgroundColor: Sentin8DesignTokens.carbonBlack,
         title:
             Text('Environment · ${widget.envId}', style: Sentin8Typography.h2),
+        actions: [
+          IconButton(
+            tooltip: 'Command Center',
+            onPressed: () =>
+                Navigator.of(context).pushNamed('/command?env=${widget.envId}'),
+            icon: const Icon(Icons.terminal),
+          ),
+        ],
       ),
       body: _buildBody(),
     );
@@ -172,19 +186,18 @@ class _EnvHomePageState extends State<EnvHomePage> {
               Icon(iconForName(s.icon), color: Sentin8DesignTokens.softGold),
               const SizedBox(width: Sentin8DesignTokens.space2),
               Expanded(
-                  child: Text(
-                    () {
-                      // Identity prefix before the vertical separator
-                      // (`bank8:ledger` → `Bank8:Ledger`). Colon identity
-                      // (architecture-principles.md §6.0) with legacy
-                      // hyphen fallback.
-                      final prefix = s.service.split(':').first.split('-').first;
-                      return prefix.isEmpty || prefix == s.service
-                          ? s.label
-                          : '${prefix[0].toUpperCase()}${prefix.substring(1)}:${s.label}';
-                    }(),
-                    style: Sentin8Typography.h2,
-                    overflow: TextOverflow.ellipsis)),
+                  child: Text(() {
+                // Identity prefix before the vertical separator
+                // (`bank8:ledger` → `Bank8:Ledger`). Colon identity
+                // (architecture-principles.md §6.0) with legacy
+                // hyphen fallback.
+                final prefix = s.service.split(':').first.split('-').first;
+                return prefix.isEmpty || prefix == s.service
+                    ? s.label
+                    : '${prefix[0].toUpperCase()}${prefix.substring(1)}:${s.label}';
+              }(),
+                      style: Sentin8Typography.h2,
+                      overflow: TextOverflow.ellipsis)),
               Sentin8Badge(
                 label: s.enabled ? 'On' : 'Off',
                 tone: s.enabled

@@ -101,11 +101,16 @@ class _DashAppState extends State<DashApp> {
     // Scope is determined by which query params are present.
 
     if (segments.isEmpty) return _page(const BootstrapPage(), settings);
-    if (listEquals(segments, ['sign-in'])) return _page(const SignInPage(), settings);
-    if (listEquals(segments, ['sign-out'])) return _page(const SignOutPage(), settings);
-    if (listEquals(segments, ['bootstrap'])) return _page(const BootstrapPage(), settings);
-    if (listEquals(segments, ['org'])) return _page(const OrganizationPickerPage(), settings);
-    if (listEquals(segments, ['org', 'create'])) return _page(const CreateOrganizationPage(), settings);
+    if (listEquals(segments, ['sign-in']))
+      return _page(const SignInPage(), settings);
+    if (listEquals(segments, ['sign-out']))
+      return _page(const SignOutPage(), settings);
+    if (listEquals(segments, ['bootstrap']))
+      return _page(const BootstrapPage(), settings);
+    if (listEquals(segments, ['org']))
+      return _page(const OrganizationPickerPage(), settings);
+    if (listEquals(segments, ['org', 'create']))
+      return _page(const CreateOrganizationPage(), settings);
     if (listEquals(segments, ['auth', 'callback'])) {
       return _page(AuthCallbackPage(code: query['code'] ?? ''), settings);
     }
@@ -118,31 +123,48 @@ class _DashAppState extends State<DashApp> {
     final envId = query['env'] ?? '';
 
     if (listEquals(segments, ['home']) && orgId.isNotEmpty && envId.isEmpty) {
-      return _page(_guardOrg(orgId, OrganizationHomePage(orgId: orgId)), settings);
+      return _page(
+          _guardOrg(orgId, OrganizationHomePage(orgId: orgId)), settings);
     }
     if (listEquals(segments, ['home']) && envId.isNotEmpty) {
-      return _page(_guardEnv(envId, child: EnvironmentHomePage(orgId: orgId, envId: envId)), settings);
+      return _page(
+          _guardEnv(envId,
+              child: EnvironmentHomePage(orgId: orgId, envId: envId)),
+          settings);
     }
-    if (listEquals(segments, ['settings']) && orgId.isNotEmpty && envId.isEmpty) {
-      return _page(_guardOrg(orgId, OrganizationSettingsPage(orgId: orgId)), settings);
+    if (listEquals(segments, ['command']) && envId.isNotEmpty) {
+      return _page(
+          _guardEnv(envId, child: CommandCenterPage(envId: envId)), settings);
+    }
+    if (listEquals(segments, ['settings']) &&
+        orgId.isNotEmpty &&
+        envId.isEmpty) {
+      return _page(
+          _guardOrg(orgId, OrganizationSettingsPage(orgId: orgId)), settings);
     }
     if (listEquals(segments, ['settings']) && envId.isNotEmpty) {
-      return _page(_guardEnv(envId, child: EnvironmentSettingsPage(orgId: orgId, envId: envId)), settings);
+      return _page(
+          _guardEnv(envId,
+              child: EnvironmentSettingsPage(orgId: orgId, envId: envId)),
+          settings);
     }
     if (listEquals(segments, ['sentin8ors']) && orgId.isNotEmpty) {
       return _page(_guardOrg(orgId, Sentin8orsPage(orgId: orgId)), settings);
     }
-    if (listEquals(segments, ['branding']) && orgId.isNotEmpty && envId.isEmpty) {
+    if (listEquals(segments, ['branding']) &&
+        orgId.isNotEmpty &&
+        envId.isEmpty) {
       return _page(_guardOrg(orgId, OrgBrandingPage(orgId: orgId)), settings);
     }
     if (listEquals(segments, ['branding']) && envId.isNotEmpty) {
-      return _page(_guardEnv(envId, child: BrandingPage(orgId: orgId, envId: envId)), settings);
+      return _page(
+          _guardEnv(envId, child: BrandingPage(orgId: orgId, envId: envId)),
+          settings);
     }
     // App-scope branding (the third tier) - #/branding?env={id}&app={client}
     if (listEquals(segments, ['application-branding']) && envId.isNotEmpty) {
       return _page(
-          _guardEnv(
-              envId,
+          _guardEnv(envId,
               child: AppBrandingPage(
                 orgId: orgId,
                 envId: envId,
@@ -151,10 +173,13 @@ class _DashAppState extends State<DashApp> {
           settings);
     }
     if (listEquals(segments, ['audit']) && envId.isNotEmpty) {
-      return _page(_guardEnv(envId, child: AuditPage(orgId: orgId, envId: envId)), settings);
+      return _page(
+          _guardEnv(envId, child: AuditPage(orgId: orgId, envId: envId)),
+          settings);
     }
     if (listEquals(segments, ['env', 'create']) && orgId.isNotEmpty) {
-      return _page(_guardOrg(orgId, CreateEnvironmentPage(orgId: orgId)), settings);
+      return _page(
+          _guardOrg(orgId, CreateEnvironmentPage(orgId: orgId)), settings);
     }
 
     // --- SDUI catch-all (service admin pages) ---
@@ -178,7 +203,14 @@ class _DashAppState extends State<DashApp> {
       // needs - dev8's task page requires `task_id` - so the list covers every
       // id-style selector the platform services declare.
       Map<String, dynamic>? extraProps;
-      for (final key in ['listing_id', 'instance_id', 'app_id', 'app_instance_id', 'task_id', 'type']) {
+      for (final key in [
+        'listing_id',
+        'instance_id',
+        'app_id',
+        'app_instance_id',
+        'task_id',
+        'type'
+      ]) {
         if (query[key] != null && query[key]!.isNotEmpty) {
           extraProps ??= {};
           extraProps[key] = query[key];

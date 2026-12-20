@@ -33,7 +33,7 @@ PREFIX := $(subst $(space),:,$(strip $(PREFIX_DIRS)))
 
 # Backend deps before the dev server is useful (BFF pattern — tokens never
 # reach the client; RS §4.5.5).
-APP_PIN := sentin8:acme,sentin8:auth,sentin8:proxy,sentin8:bus,sentin8:sys,sentin8:bff,sentin8:web
+APP_PIN := sentin8:acme,sentin8:auth,sentin8:proxy,sentin8:bus,sentin8:sys,sentin8:command,sentin8:bff,sentin8:web
 
 # Catalog-path hardening (RS §4.5.1): make every root-.env CATALOG_PATHS
 # entry absolute (they are TREE_ROOT-relative in .env.example), then append
@@ -99,8 +99,8 @@ start: ## Backend deps up (infra + trimmed boot) + Flutter web dev server
 	fi; \
 	flutter run -d web --web-hostname=0.0.0.0 --web-port=$(APP_PORT)
 
-test: ## Flutter unit/widget tests
-	@flutter test
+test: ## Flutter unit/widget tests (web-coupled app)
+	@flutter test --platform chrome
 
 test-integration: ## Integration tests (integration_test/)
 	@flutter test integration_test

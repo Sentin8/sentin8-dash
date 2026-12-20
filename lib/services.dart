@@ -60,7 +60,7 @@ class ApiClient {
             sessionCorrelationId, // SDK8 §3.9 observability
         if (authToken != null) 'authorization': 'Bearer $authToken',
         if (csrfToken != null) 'X-BFF-CSRF': csrfToken!,
-        // For env-scoped requests (targetEnvId set), only send target_env_id  - 
+        // For env-scoped requests (targetEnvId set), only send target_env_id  -
         // org_id is resolved server-side from env_id. For org-scoped requests
         // (targetOrgId set, no targetEnvId), send target_org_id.
         if (targetEnvId != null && targetEnvId!.isNotEmpty)
@@ -101,30 +101,44 @@ class ApiClient {
     DashMetrics().recordApiLatency(svc, millis);
     DashLogger.info(
       'HTTP $method $path → $status (${millis}ms)',
-      metadata: {'service': svc, 'method': method, 'status': status, 'latency_ms': millis},
+      metadata: {
+        'service': svc,
+        'method': method,
+        'status': status,
+        'latency_ms': millis
+      },
     );
   }
 
-  void _recordError(String method, String path, int status, int millis, String reason) {
+  void _recordError(
+      String method, String path, int status, int millis, String reason) {
     final svc = serviceName ?? 'unknown';
     DashMetrics().recordApiError(svc);
     dashAlerts.recordApiError(svc);
     DashLogger.warn(
       'HTTP $method $path → $status ($reason) (${millis}ms)',
-      metadata: {'service': svc, 'method': method, 'status': status, 'latency_ms': millis, 'reason': reason},
+      metadata: {
+        'service': svc,
+        'method': method,
+        'status': status,
+        'latency_ms': millis,
+        'reason': reason
+      },
     );
   }
 
   Future<Map<String, dynamic>> get(String path) async {
     final sw = Stopwatch()..start();
-    final response = await web.window.fetch(
-      _buildUrl(path).toJS,
-      web.RequestInit(
-        method: 'GET',
-        credentials: 'include',
-        headers: _buildHeaders(_headers),
-      ),
-    ).toDart;
+    final response = await web.window
+        .fetch(
+          _buildUrl(path).toJS,
+          web.RequestInit(
+            method: 'GET',
+            credentials: 'include',
+            headers: _buildHeaders(_headers),
+          ),
+        )
+        .toDart;
     sw.stop();
     final status = response.status;
     if (status >= 400) {
@@ -135,38 +149,45 @@ class ApiClient {
     return _decode(response);
   }
 
-  Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? body}) async {
+  Future<Map<String, dynamic>> post(String path,
+      {Map<String, dynamic>? body}) async {
     final sw = Stopwatch()..start();
-    final response = await web.window.fetch(
-      _buildUrl(path).toJS,
-      web.RequestInit(
-        method: 'POST',
-        credentials: 'include',
-        headers: _buildHeaders(_headers),
-        body: body != null ? jsonEncode(body).toJS : null,
-      ),
-    ).toDart;
+    final response = await web.window
+        .fetch(
+          _buildUrl(path).toJS,
+          web.RequestInit(
+            method: 'POST',
+            credentials: 'include',
+            headers: _buildHeaders(_headers),
+            body: body != null ? jsonEncode(body).toJS : null,
+          ),
+        )
+        .toDart;
     sw.stop();
     final status = response.status;
     if (status >= 400) {
-      _recordError('POST', path, status, sw.elapsedMilliseconds, 'error_status');
+      _recordError(
+          'POST', path, status, sw.elapsedMilliseconds, 'error_status');
     } else {
       _record('POST', path, status, sw.elapsedMilliseconds);
     }
     return _decode(response);
   }
 
-  Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) async {
+  Future<Map<String, dynamic>> put(String path,
+      {Map<String, dynamic>? body}) async {
     final sw = Stopwatch()..start();
-    final response = await web.window.fetch(
-      _buildUrl(path).toJS,
-      web.RequestInit(
-        method: 'PUT',
-        credentials: 'include',
-        headers: _buildHeaders(_headers),
-        body: body != null ? jsonEncode(body).toJS : null,
-      ),
-    ).toDart;
+    final response = await web.window
+        .fetch(
+          _buildUrl(path).toJS,
+          web.RequestInit(
+            method: 'PUT',
+            credentials: 'include',
+            headers: _buildHeaders(_headers),
+            body: body != null ? jsonEncode(body).toJS : null,
+          ),
+        )
+        .toDart;
     sw.stop();
     final status = response.status;
     if (status >= 400) {
@@ -179,18 +200,21 @@ class ApiClient {
 
   Future<Map<String, dynamic>> delete(String path) async {
     final sw = Stopwatch()..start();
-    final response = await web.window.fetch(
-      _buildUrl(path).toJS,
-      web.RequestInit(
-        method: 'DELETE',
-        credentials: 'include',
-        headers: _buildHeaders(_headers),
-      ),
-    ).toDart;
+    final response = await web.window
+        .fetch(
+          _buildUrl(path).toJS,
+          web.RequestInit(
+            method: 'DELETE',
+            credentials: 'include',
+            headers: _buildHeaders(_headers),
+          ),
+        )
+        .toDart;
     sw.stop();
     final status = response.status;
     if (status >= 400) {
-      _recordError('DELETE', path, status, sw.elapsedMilliseconds, 'error_status');
+      _recordError(
+          'DELETE', path, status, sw.elapsedMilliseconds, 'error_status');
     } else {
       _record('DELETE', path, status, sw.elapsedMilliseconds);
     }
@@ -201,17 +225,20 @@ class ApiClient {
   /// Returns the raw byte array without JSON decoding.
   Future<Uint8List> getRaw(String path) async {
     final sw = Stopwatch()..start();
-    final response = await web.window.fetch(
-      _buildUrl(path).toJS,
-      web.RequestInit(
-        method: 'GET',
-        credentials: 'include',
-        headers: _buildHeaders(_headers),
-      ),
-    ).toDart;
+    final response = await web.window
+        .fetch(
+          _buildUrl(path).toJS,
+          web.RequestInit(
+            method: 'GET',
+            credentials: 'include',
+            headers: _buildHeaders(_headers),
+          ),
+        )
+        .toDart;
     sw.stop();
     if (response.status >= 400) {
-      _recordError('GET-RAW', path, response.status, sw.elapsedMilliseconds, 'error_status');
+      _recordError('GET-RAW', path, response.status, sw.elapsedMilliseconds,
+          'error_status');
       throw ApiException(response.status, 'Download failed', {});
     }
     _record('GET-RAW', path, response.status, sw.elapsedMilliseconds);
@@ -296,6 +323,7 @@ class Sentin8Services {
   final ApiClient func;
   final ApiClient cron;
   final ApiClient flow;
+  final ApiClient command;
   final ApiClient log;
 
   Sentin8Services({
@@ -305,17 +333,102 @@ class Sentin8Services {
     String? proxyPrefix,
     String? targetOrgId,
     String? targetEnvId,
-  })  : auth = ApiClient(baseUrl: baseUrlFor('auth'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'auth', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        sys = ApiClient(baseUrl: baseUrlFor('sys'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'sys', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        db = ApiClient(baseUrl: baseUrlFor('db'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'db', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        storage = ApiClient(baseUrl: baseUrlFor('storage'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'storage', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        app = ApiClient(baseUrl: baseUrlFor('app'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'app', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        bus = ApiClient(baseUrl: baseUrlFor('bus'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'bus', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        stat = ApiClient(baseUrl: baseUrlFor('stat'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'stat', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        func = ApiClient(baseUrl: baseUrlFor('func'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'func', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        cron = ApiClient(baseUrl: baseUrlFor('cron'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'cron', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        flow = ApiClient(baseUrl: baseUrlFor('flow'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'flow', targetOrgId: targetOrgId, targetEnvId: targetEnvId),
-        log = ApiClient(baseUrl: baseUrlFor('log'), authToken: authToken, csrfToken: csrfToken, proxyPrefix: proxyPrefix, serviceName: 'log', targetOrgId: targetOrgId, targetEnvId: targetEnvId);
+  })  : auth = ApiClient(
+            baseUrl: baseUrlFor('auth'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'auth',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        sys = ApiClient(
+            baseUrl: baseUrlFor('sys'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'sys',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        db = ApiClient(
+            baseUrl: baseUrlFor('db'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'db',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        storage = ApiClient(
+            baseUrl: baseUrlFor('storage'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'storage',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        app = ApiClient(
+            baseUrl: baseUrlFor('app'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'app',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        bus = ApiClient(
+            baseUrl: baseUrlFor('bus'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'bus',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        stat = ApiClient(
+            baseUrl: baseUrlFor('stat'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'stat',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        func = ApiClient(
+            baseUrl: baseUrlFor('func'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'func',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        cron = ApiClient(
+            baseUrl: baseUrlFor('cron'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'cron',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        flow = ApiClient(
+            baseUrl: baseUrlFor('flow'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'flow',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        command = ApiClient(
+            baseUrl: baseUrlFor('command'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'command',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        log = ApiClient(
+            baseUrl: baseUrlFor('log'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'log',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId);
 
   /// Default base URL resolver using the SENTIN8_DOMAIN pattern.
   static String defaultBaseUrl(String service, String domain) =>
@@ -388,18 +501,19 @@ class AuthState {
     String? organizationId,
     String? environmentId,
     List<String>? scopes,
-  }) => AuthState(
-    isAuthenticated: isAuthenticated ?? this.isAuthenticated,
-    token: token ?? this.token,
-    userId: userId ?? this.userId,
-    email: email ?? this.email,
-    firstName: firstName ?? this.firstName,
-    lastName: lastName ?? this.lastName,
-    realm: realm ?? this.realm,
-    organizationId: organizationId ?? this.organizationId,
-    environmentId: environmentId ?? this.environmentId,
-    scopes: scopes ?? this.scopes,
-  );
+  }) =>
+      AuthState(
+        isAuthenticated: isAuthenticated ?? this.isAuthenticated,
+        token: token ?? this.token,
+        userId: userId ?? this.userId,
+        email: email ?? this.email,
+        firstName: firstName ?? this.firstName,
+        lastName: lastName ?? this.lastName,
+        realm: realm ?? this.realm,
+        organizationId: organizationId ?? this.organizationId,
+        environmentId: environmentId ?? this.environmentId,
+        scopes: scopes ?? this.scopes,
+      );
 
   static const unauthenticated = AuthState();
 }

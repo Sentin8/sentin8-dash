@@ -23,5 +23,6 @@ export 'app_store_page.dart';
 export 'setup_wizard_page.dart';
 export 'instance_detail_page.dart';
 export 'audit_page.dart';
+export 'command_center_page.dart';
 export 'health_page.dart';
 export 'not_found_page.dart';

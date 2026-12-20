@@ -29,12 +29,14 @@ void Function(
   String?,
   String?,
   String?,
-])?
-    _createListingHandler;
+])? _createListingHandler;
 
 // Last created listing ID - set by AppStorePage after _createListing()
 // completes. Read by e2e tests via window.sentin8TestLastListingId.
 String? _lastListingId;
+
+// Current Command conversation ID from a server-accepted UI response.
+String? _commandConversationId;
 
 // Last route name the Navigator generated - set by main.dart's
 // _generateRoute. Read by e2e tests via window.sentin8TestGetLastRoute:
@@ -69,6 +71,14 @@ void registerTestBridge() {
     }).toJS,
   );
 
+  // window.sentin8TestGetCommandConversationId = function() { ... }
+  w.setProperty(
+    'sentin8TestGetCommandConversationId'.toJS,
+    (() {
+      return _commandConversationId ?? '';
+    }).toJS,
+  );
+
   // window.sentin8TestGetLastRoute = function() { return _lastRoute; }
   w.setProperty(
     'sentin8TestGetLastRoute'.toJS,
@@ -99,6 +109,11 @@ void Function()? _signOutBridgeHandler;
 /// Set the last route name (called by main.dart's _generateRoute).
 void setLastRouteBridge(String name) {
   _lastRoute = name;
+}
+
+/// Publish the Command conversation ID only after Command accepts the state.
+void setCommandConversationBridge(String id) {
+  _commandConversationId = id;
 }
 
 /// Set the sign-out bridge handler. Called by main() after AuthProvider

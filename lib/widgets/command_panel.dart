@@ -30,14 +30,16 @@ class CommandPanel extends StatefulWidget {
   /// Called on collapse/expand so the shell can reflow its page content.
   final VoidCallback? onToggle;
 
-  /// Initial open state (persisted by the shell).
+  /// Initial open state. The panel is OPEN by default (DESIGN.md §5.1): an
+  /// operator must see the AI chat on the right without discovering a hidden
+  /// control first. Only an explicit collapse persists.
   final bool initiallyOpen;
 
   const CommandPanel({
     super.key,
     required this.envId,
     this.onToggle,
-    this.initiallyOpen = false,
+    this.initiallyOpen = true,
   });
 
   @override
@@ -46,20 +48,33 @@ class CommandPanel extends StatefulWidget {
 
 class _CommandPanelState extends State<CommandPanel> {
   static const _panelStorageKey = 'sentin8.command.panel.open';
+  static const _widthStorageKey = 'sentin8.command.panel.width';
   static const _conversationStorageKey = 'sentin8.command.panel.conversation_id';
+  // Panel width bounds (DESIGN.md §5.1: 300-640; the operator drags the grip
+  // on the left border and the chosen width persists).
+  static const _minWidth = 300.0;
+  static const _maxWidth = 640.0;
+  static const _defaultWidth = 380.0;
 
   final TextEditingController _input = TextEditingController();
   final List<Map<String, String>> _messages = [];
   Map<String, dynamic>? _chat;
   String? _model;
-  bool _open = false;
+  bool _open = true;
+  double _width = _defaultWidth;
+  bool _resizing = false;
   bool _busy = false;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    _open = widget.initiallyOpen || _storedOpen();
+    // Default-OPEN unless the operator explicitly collapsed it before
+    // (DESIGN.md §5.1): `null` means first visit -> open.
+    _open = _storedOpen() ?? widget.initiallyOpen;
+    _width = _storedWidth();
+    setCommandPanelOpenBridge(_open);
+    setCommandPanelWidthBridge(_width.round());
     _restoreConversationId();
     _resolveModel();
   }
@@ -70,11 +85,25 @@ class _CommandPanelState extends State<CommandPanel> {
     super.dispose();
   }
 
-  bool _storedOpen() {
+  /// true/false when the operator set a preference, null on a first visit.
+  bool? _storedOpen() {
     try {
-      return web.window.localStorage.getItem(_panelStorageKey) == 'true';
+      final v = web.window.localStorage.getItem(_panelStorageKey);
+      if (v == null) return null;
+      return v == 'true';
     } catch (_) {
-      return false;
+      return null;
+    }
+  }
+
+  double _storedWidth() {
+    try {
+      final raw = web.window.localStorage.getItem(_widthStorageKey);
+      final parsed = raw == null ? null : double.tryParse(raw);
+      if (parsed == null) return _defaultWidth;
+      return parsed.clamp(_minWidth, _maxWidth).toDouble();
+    } catch (_) {
+      return _defaultWidth;
     }
   }
 
@@ -83,7 +112,23 @@ class _CommandPanelState extends State<CommandPanel> {
     try {
       web.window.localStorage.setItem(_panelStorageKey, value ? 'true' : 'false');
     } catch (_) {}
+    setCommandPanelOpenBridge(value);
     widget.onToggle?.call();
+  }
+
+  void _onGripDrag(double dx) {
+    // The grip is on the LEFT edge of a right-anchored panel: dragging left
+    // (negative dx) grows the panel. Clamp to the documented bounds.
+    final next = (_width - dx).clamp(_minWidth, _maxWidth).toDouble();
+    if (next == _width) return;
+    setState(() => _width = next);
+    setCommandPanelWidthBridge(next.round());
+  }
+
+  void _persistWidth() {
+    try {
+      web.window.localStorage.setItem(_widthStorageKey, _width.toStringAsFixed(0));
+    } catch (_) {}
   }
 
   /// The model is discovered, not typed (DESIGN.md §5.1): ask the in-fleet
@@ -274,32 +319,49 @@ class _CommandPanelState extends State<CommandPanel> {
     if (!_open) {
       return _RailButton(onPressed: () => _setOpen(true));
     }
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      width: 380,
-      decoration: const BoxDecoration(
-        color: Sentin8DesignTokens.carbonBlack,
-        border: Border(left: BorderSide(color: Sentin8DesignTokens.glassBorder)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _header(),
-          const Divider(height: 1, color: Sentin8DesignTokens.glassBorder),
-          Expanded(
-            child: _messages.isEmpty
-                ? _emptyState()
-                : ListView.builder(
-                    padding: const EdgeInsets.all(Sentin8DesignTokens.space2),
-                    itemCount: _messages.length,
-                    itemBuilder: (_, i) => _bubble(_messages[i]),
-                  ),
+    return Row(
+      children: [
+        // The drag grip on the LEFT border (DESIGN.md §5.1): dragging left
+        // grows the right-anchored panel, and the page content reflows to the
+        // remaining width. A 6px hit area over a 1px visible border keeps it
+        // discoverable without stealing space.
+        _ResizeGrip(
+          resizing: _resizing,
+          onDragStart: () => setState(() => _resizing = true),
+          onDrag: _onGripDrag,
+          onDragEnd: () {
+            setState(() => _resizing = false);
+            _persistWidth();
+          },
+        ),
+        SizedBox(
+          width: _width,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: Sentin8DesignTokens.carbonBlack,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _header(),
+                const Divider(height: 1, color: Sentin8DesignTokens.glassBorder),
+                Expanded(
+                  child: _messages.isEmpty
+                      ? _emptyState()
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(Sentin8DesignTokens.space2),
+                          itemCount: _messages.length,
+                          itemBuilder: (_, i) => _bubble(_messages[i]),
+                        ),
+                ),
+                if (_error != null) _errorBanner(_error!),
+                const Divider(height: 1, color: Sentin8DesignTokens.glassBorder),
+                _composer(),
+              ],
+            ),
           ),
-          if (_error != null) _errorBanner(_error!),
-          const Divider(height: 1, color: Sentin8DesignTokens.glassBorder),
-          _composer(),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -456,6 +518,45 @@ class _RailButton extends StatelessWidget {
           icon: const Icon(Icons.auto_awesome, size: 18),
           color: Sentin8DesignTokens.royalGold,
           tooltip: 'Open Command Center',
+        ),
+      ),
+    );
+  }
+}
+
+/// The resize grip on the panel's LEFT border (DESIGN.md §5.1): a 6px hit
+/// area over a 1px visible border. Dragging left grows the right-anchored
+/// panel; the shell reflows the page content to the remaining width.
+class _ResizeGrip extends StatelessWidget {
+  final bool resizing;
+  final VoidCallback onDragStart;
+  final ValueChanged<double> onDrag;
+  final VoidCallback onDragEnd;
+
+  const _ResizeGrip({
+    required this.resizing,
+    required this.onDragStart,
+    required this.onDrag,
+    required this.onDragEnd,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeColumn,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragStart: (_) => onDragStart(),
+        onHorizontalDragUpdate: (d) => onDrag(d.delta.dx),
+        onHorizontalDragEnd: (_) => onDragEnd(),
+        onHorizontalDragCancel: onDragEnd,
+        child: Container(
+          width: 6,
+          decoration: BoxDecoration(
+            color: resizing
+                ? Sentin8DesignTokens.royalGold.withValues(alpha: 0.45)
+                : Sentin8DesignTokens.glassBorder,
+          ),
         ),
       ),
     );

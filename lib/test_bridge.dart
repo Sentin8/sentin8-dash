@@ -43,6 +43,11 @@ String? _commandConversationId;
 // Command Center panel drove the chat contract (DESIGN.md §5.1).
 int _commandPanelSends = 0;
 
+// Panel open state and width (DESIGN.md §5.1) - read by e2e tests through
+// window.sentin8TestGetCommandPanelOpen / -Width.
+bool _commandPanelOpen = true;
+double _commandPanelWidth = 380;
+
 // Last route name the Navigator generated - set by main.dart's
 // _generateRoute. Read by e2e tests via window.sentin8TestGetLastRoute:
 // the authoritative view of which page the app is actually showing
@@ -100,6 +105,22 @@ void registerTestBridge() {
     }).toJS,
   );
 
+  // window.sentin8TestGetCommandPanelOpen = function() { ... }
+  w.setProperty(
+    'sentin8TestGetCommandPanelOpen'.toJS,
+    (() {
+      return _commandPanelOpen;
+    }).toJS,
+  );
+
+  // window.sentin8TestGetCommandPanelWidth = function() { ... }
+  w.setProperty(
+    'sentin8TestGetCommandPanelWidth'.toJS,
+    (() {
+      return _commandPanelWidth;
+    }).toJS,
+  );
+
   // window.sentin8TestSignOut = function() { AuthProvider.signOut(); }
   // This triggers the same sign-out flow as clicking "Sign Out" in
   // the user menu (BFF /auth/sign-out + Auth /v1/sign-out + redirect
@@ -132,6 +153,16 @@ void setCommandConversationBridge(String id) {
 /// Publish the panel transcript length after the last accepted turn.
 void setCommandPanelSendBridge(int count) {
   _commandPanelSends = count;
+}
+
+/// Publish the panel open/collapsed state.
+void setCommandPanelOpenBridge(bool open) {
+  _commandPanelOpen = open;
+}
+
+/// Publish the panel width (after a grip drag).
+void setCommandPanelWidthBridge(int width) {
+  _commandPanelWidth = width.toDouble();
 }
 
 /// Set the sign-out bridge handler. Called by main() after AuthProvider

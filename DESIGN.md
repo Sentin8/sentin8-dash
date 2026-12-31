@@ -370,11 +370,22 @@ Behaviour:
   Command Center page (separation of duties: the proposer is not the
   approver), and irreversible steps are never one click from the chat box.
 - **Panel is not a modal and not a route.** It is a `Row` sibling of the
-  page content inside `DashShell`, resizes the content (`AnimatedContainer`
-  width, min 320 / max 420), persists open/collapsed in `localStorage`, and
-  carries `sentin8Test*` bridges (panel open state, conversation id, send
-  count) so the e2e suite can drive it through the semantics DOM like
-  every other surface.
+  page content inside `DashShell`, width-adjustable (min 300 / max 640, the
+  operator's chosen width persisted in `localStorage`), open by default on
+  the first visit, and carries `sentin8Test*` bridges (panel open state,
+  conversation id, width, send count) so the e2e suite can drive it through
+  the semantics DOM like every other surface.
+- **It is a real sidebar with two operator affordances.** A header button
+  collapses the panel to a slim right-edge rail (the same affordance
+  re-opens it); a **drag grip on the left border** resizes the panel live,
+  and the page content reflows to the remaining width. Both states persist
+  in `localStorage` (`sentin8.command.panel.open` / `.width`), so a
+  re-opened panel keeps the operator's chosen width. Default-open is
+  deliberate: an operator must be able to see the AI chat on the right
+  without discovering a hidden control first.
+- **The panel is present everywhere an environment is in scope** - every
+  `DashShell` with an `envId` (env home, settings, branding, and every
+  SDUI service page), and never on a platform-scoped shell (no env).
 - **Same client as the Command Center page**: the panel lives in
   `lib/widgets/command_panel.dart` and reuses the existing
   `services.command` client + the `AuthProvider` scoped-services

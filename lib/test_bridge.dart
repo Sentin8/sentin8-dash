@@ -38,6 +38,11 @@ String? _lastListingId;
 // Current Command conversation ID from a server-accepted UI response.
 String? _commandConversationId;
 
+// Panel transcript length after the last accepted turn - read by e2e tests
+// through window.sentin8TestGetCommandPanelSends. Proves the right-side
+// Command Center panel drove the chat contract (DESIGN.md §5.1).
+int _commandPanelSends = 0;
+
 // Last route name the Navigator generated - set by main.dart's
 // _generateRoute. Read by e2e tests via window.sentin8TestGetLastRoute:
 // the authoritative view of which page the app is actually showing
@@ -87,6 +92,14 @@ void registerTestBridge() {
     }).toJS,
   );
 
+  // window.sentin8TestGetCommandPanelSends = function() { ... }
+  w.setProperty(
+    'sentin8TestGetCommandPanelSends'.toJS,
+    (() {
+      return _commandPanelSends;
+    }).toJS,
+  );
+
   // window.sentin8TestSignOut = function() { AuthProvider.signOut(); }
   // This triggers the same sign-out flow as clicking "Sign Out" in
   // the user menu (BFF /auth/sign-out + Auth /v1/sign-out + redirect
@@ -114,6 +127,11 @@ void setLastRouteBridge(String name) {
 /// Publish the Command conversation ID only after Command accepts the state.
 void setCommandConversationBridge(String id) {
   _commandConversationId = id;
+}
+
+/// Publish the panel transcript length after the last accepted turn.
+void setCommandPanelSendBridge(int count) {
+  _commandPanelSends = count;
 }
 
 /// Set the sign-out bridge handler. Called by main() after AuthProvider

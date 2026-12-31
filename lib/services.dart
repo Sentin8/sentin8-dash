@@ -324,6 +324,7 @@ class Sentin8Services {
   final ApiClient cron;
   final ApiClient flow;
   final ApiClient command;
+  final ApiClient infer;
   final ApiClient log;
 
   Sentin8Services({
@@ -419,6 +420,14 @@ class Sentin8Services {
             csrfToken: csrfToken,
             proxyPrefix: proxyPrefix,
             serviceName: 'command',
+            targetOrgId: targetOrgId,
+            targetEnvId: targetEnvId),
+        infer = ApiClient(
+            baseUrl: baseUrlFor('infer'),
+            authToken: authToken,
+            csrfToken: csrfToken,
+            proxyPrefix: proxyPrefix,
+            serviceName: 'infer',
             targetOrgId: targetOrgId,
             targetEnvId: targetEnvId),
         log = ApiClient(

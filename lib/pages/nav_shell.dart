@@ -31,6 +31,7 @@ import '../theme.dart';
 import '../auth_provider.dart';
 import 'package:sentin8/sentin8.dart' hide Sentin8Colors, Sentin8Text, Sentin8Spacing, Sentin8ColorsDark, GlassPanel;
 import '../widgets/icon_lookup.dart';
+import '../widgets/command_panel.dart';
 
 /// Navigation item in the left rail. Items with [children] are expandable
 /// parent nodes; items without children are leaf nodes.
@@ -497,6 +498,12 @@ class _DashShellState extends State<DashShell> {
               ],
             ),
           ),
+          // Command Center panel (DESIGN.md §5.1): a collapsible AI chat on the
+          // right edge of every environment-scoped page, so an operator can
+          // refine the env by talking to the fleet's own model without leaving
+          // the page they are on. Absent on platform-scoped shells (no env).
+          if (!widget.platformScoped && widget.envId.isNotEmpty)
+            CommandPanel(envId: widget.envId),
         ],
       ),
     );

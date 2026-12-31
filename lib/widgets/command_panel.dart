@@ -14,6 +14,7 @@
 // chat contract (`/proxy/command/v1/environment-chats...`) and the operator's
 // explicit, separately-approved action on the Command Center page.
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
 
@@ -542,20 +543,28 @@ class _ResizeGrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.resizeColumn,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragStart: (_) => onDragStart(),
-        onHorizontalDragUpdate: (d) => onDrag(d.delta.dx),
-        onHorizontalDragEnd: (_) => onDragEnd(),
-        onHorizontalDragCancel: onDragEnd,
-        child: Container(
-          width: 6,
-          decoration: BoxDecoration(
-            color: resizing
-                ? Sentin8DesignTokens.royalGold.withValues(alpha: 0.45)
-                : Sentin8DesignTokens.glassBorder,
+    return Semantics(
+      label: 'Resize Command Center panel',
+      button: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.resizeColumn,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // Start tracking from pointer-down: a drag that begins on the grip
+          // then always reports its full delta (the default `.start` swallows
+          // the gesture-slop distance and can race a quick drag).
+          dragStartBehavior: DragStartBehavior.down,
+          onHorizontalDragStart: (_) => onDragStart(),
+          onHorizontalDragUpdate: (d) => onDrag(d.delta.dx),
+          onHorizontalDragEnd: (_) => onDragEnd(),
+          onHorizontalDragCancel: onDragEnd,
+          child: Container(
+            width: 8,
+            decoration: BoxDecoration(
+              color: resizing
+                  ? Sentin8DesignTokens.royalGold.withValues(alpha: 0.45)
+                  : Sentin8DesignTokens.glassBorder,
+            ),
           ),
         ),
       ),
